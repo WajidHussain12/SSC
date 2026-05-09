@@ -1,0 +1,30 @@
+name: Phase 28 Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - master
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Web Dependencies
+        working-directory: SSC.Web
+        run: npm ci
+      - name: Restore
+        run: dotnet restore SSC.sln
+      - name: Build
+        run: dotnet build SSC.sln --no-restore --configuration Release
+      - name: Publish API
+        run: dotnet publish SSC.API/SSC.API.csproj -c Release -o artifacts/publish/SSC.API --no-build
+      - name: Publish Web
+        run: dotnet publish SSC.Web/SSC.Web.csproj -c Release -o artifacts/publish/SSC.Web --no-build
