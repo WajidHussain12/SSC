@@ -1,0 +1,52 @@
+@model BmuRiderAssignmentViewModel
+@{
+    ViewData["Title"] = "Pickup Assignment";
+}
+
+<section class="space-y-6">
+    <div>
+        <h1 class="text-2xl font-semibold text-gray-950">@Model.AssignmentNumber</h1>
+        <p class="mt-1 text-sm text-gray-600">@Model.BmuName → @Model.LaboratoryName</p>
+    </div>
+    <div class="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+        <form asp-action="StartPickup" asp-route-id="@Model.Id" method="post">@Html.AntiForgeryToken()<button class="min-h-11 w-full rounded-md bg-blue-600 px-3 py-2 text-sm font-semibold text-white">Start Pickup</button></form>
+        <form asp-action="PickupComplete" asp-route-id="@Model.Id" method="post" data-geo-form>
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="Platform" value="Web" />
+            <input type="hidden" name="CapturedAt" data-geo-field="CapturedAt" />
+            <input type="hidden" name="ClientActionId" data-client-action-id />
+            <input type="hidden" name="Latitude" data-geo-field="Latitude" />
+            <input type="hidden" name="Longitude" data-geo-field="Longitude" />
+            <input type="hidden" name="AccuracyMeters" data-geo-field="AccuracyMeters" />
+            <button class="min-h-11 w-full rounded-md bg-green-600 px-3 py-2 text-sm font-semibold text-white">Pickup Complete</button>
+        </form>
+        <form asp-action="DepartToLab" asp-route-id="@Model.Id" method="post">@Html.AntiForgeryToken()<button class="min-h-11 w-full rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white">Depart to Lab</button></form>
+        <form asp-action="ArrivedAtLab" asp-route-id="@Model.Id" method="post">@Html.AntiForgeryToken()<button class="min-h-11 w-full rounded-md bg-gray-900 px-3 py-2 text-sm font-semibold text-white">Arrived at Lab</button></form>
+    </div>
+    <form asp-action="ScanBarcode" asp-route-id="@Model.Id" method="post" data-scanner-form data-geo-form data-offline-action-type="3" data-offline-entity-type="BmuRiderAssignment" data-assignment-id="@Model.Id" class="grid gap-3 rounded-md border border-blue-100 bg-blue-50 p-4 shadow-sm md:grid-cols-[1fr_1fr_auto_auto]">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="Platform" value="Web" />
+        <input type="hidden" name="CapturedAt" data-geo-field="CapturedAt" />
+        <input type="hidden" name="ClientActionId" data-client-action-id />
+        <input type="hidden" name="Latitude" data-geo-field="Latitude" />
+        <input type="hidden" name="Longitude" data-geo-field="Longitude" />
+        <input type="hidden" name="AccuracyMeters" data-geo-field="AccuracyMeters" />
+        <input name="BarcodeValue" data-scanner-input placeholder="Barcode" class="min-h-11 rounded-md border border-blue-200 px-3 py-2 font-mono text-base" autocomplete="off" />
+        <input name="CNNumber" placeholder="CN number" class="min-h-11 rounded-md border border-blue-200 px-3 py-2 font-mono text-base" autocomplete="off" />
+        <button class="min-h-11 rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white">Scan</button>
+        <button type="button" data-camera-placeholder class="min-h-11 rounded-md border border-blue-200 bg-white px-4 py-2 text-sm font-semibold text-blue-700">
+            <i class="fa-solid fa-camera"></i>
+        </button>
+    </form>
+    <div class="overflow-x-auto rounded-md border border-gray-200 bg-white shadow-sm">
+        <table class="min-w-full divide-y divide-gray-200 text-sm">
+            <thead class="bg-gray-50 text-left text-xs uppercase tracking-wide text-gray-500"><tr><th class="px-4 py-3">Patient</th><th class="px-4 py-3">Barcode</th><th class="px-4 py-3">CN</th><th class="px-4 py-3">Pickup</th></tr></thead>
+            <tbody class="divide-y divide-gray-100">
+                @foreach (var item in Model.Items)
+                {
+                    <tr><td class="px-4 py-3">@item.PatientName</td><td class="px-4 py-3">@item.BarcodeValue</td><td class="px-4 py-3">@item.CNNumber</td><td class="px-4 py-3">@item.PickupScannedAt?.ToLocalTime().ToString("g")</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

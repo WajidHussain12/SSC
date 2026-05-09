@@ -1,0 +1,90 @@
+@model ReportPageViewModel
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<section class="space-y-6">
+    <div>
+        <h1 class="text-2xl font-semibold text-gray-950">@Model.Title</h1>
+        <p class="mt-1 text-sm text-gray-600">Search, filter, review, and export operational records within your role scope.</p>
+    </div>
+
+    <form method="get" class="grid gap-3 rounded-md border border-gray-200 bg-white p-4 shadow-sm md:grid-cols-5">
+        <input name="search" value="@Model.Search" placeholder="Ticket, Barcode, CN, name, mobile" class="rounded-md border border-gray-300 px-3 py-2 text-sm md:col-span-2" />
+        <input name="status" value="@Model.Status" placeholder="Status" class="rounded-md border border-gray-300 px-3 py-2 text-sm" />
+        <input name="dateFrom" value="@Model.DateFrom?.ToString("yyyy-MM-dd")" type="date" class="rounded-md border border-gray-300 px-3 py-2 text-sm" />
+        <div class="flex gap-2">
+            <input name="dateTo" value="@Model.DateTo?.ToString("yyyy-MM-dd")" type="date" class="min-w-0 flex-1 rounded-md border border-gray-300 px-3 py-2 text-sm" />
+            <button class="rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white">
+                <i class="fa-solid fa-magnifying-glass"></i>
+            </button>
+        </div>
+    </form>
+
+    <div class="flex flex-wrap gap-2">
+        <a asp-route-search="@Model.Search"
+           asp-route-status="@Model.Status"
+           asp-route-dateFrom="@Model.DateFrom?.ToString("yyyy-MM-dd")"
+           asp-route-dateTo="@Model.DateTo?.ToString("yyyy-MM-dd")"
+           asp-route-export="csv"
+           class="inline-flex items-center gap-2 rounded-md border border-green-200 bg-green-50 px-4 py-2 text-sm font-semibold text-green-800 hover:bg-green-100">
+            <i class="fa-solid fa-file-csv"></i>
+            Export CSV
+        </a>
+        <button disabled class="inline-flex items-center gap-2 rounded-md border border-gray-300 bg-gray-50 px-4 py-2 text-sm font-semibold text-gray-400">
+            <i class="fa-solid fa-file-pdf"></i>
+            Export PDF
+        </button>
+    </div>
+
+    <div class="overflow-x-auto rounded-md border border-gray-200 bg-white shadow-sm">
+        <table class="min-w-full divide-y divide-gray-200 text-sm">
+            <thead class="bg-gray-50 text-left text-xs uppercase tracking-wide text-gray-500">
+                <tr>
+                    <th class="px-4 py-3">Record</th>
+                    <th class="px-4 py-3">Ticket</th>
+                    <th class="px-4 py-3">Barcode / CN</th>
+                    <th class="px-4 py-3">BMU / Lab / Rider</th>
+                    <th class="px-4 py-3">Status</th>
+                    <th class="px-4 py-3">Date</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+                @if (Model.Results.Items.Count == 0)
+                {
+                    <tr>
+                        <td colspan="6" class="px-4 py-10 text-center text-sm text-gray-500">No records found yet.</td>
+                    </tr>
+                }
+                @foreach (var row in Model.Results.Items)
+                {
+                    <tr>
+                        <td class="px-4 py-3">
+                            <div class="font-medium text-gray-950">@row.PrimaryText</div>
+                            <div class="text-xs text-gray-500">@row.SecondaryText</div>
+                            @if (!string.IsNullOrWhiteSpace(row.PatientName))
+                            {
+                                <div class="mt-1 text-xs text-gray-500">@row.PatientName · @row.PatientMobile</div>
+                            }
+                        </td>
+                        <td class="px-4 py-3 font-medium text-blue-700">@row.TicketNumber</td>
+                        <td class="px-4 py-3">
+                            <div>@row.BarcodeValue</div>
+                            <div class="text-xs text-gray-500">@row.CNNumber</div>
+                        </td>
+                        <td class="px-4 py-3">
+                            <div>@row.BmuName</div>
+                            <div class="text-xs text-gray-500">@row.LaboratoryName @row.RiderName</div>
+                        </td>
+                        <td class="px-4 py-3"><span class="rounded-md bg-gray-100 px-2 py-1 text-xs font-medium text-gray-700">@row.Status</span></td>
+                        <td class="px-4 py-3 text-gray-600">@row.OccurredAt?.ToLocalTime().ToString("g")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="text-sm text-gray-500">
+        Showing @Model.Results.Items.Count of @Model.Results.TotalCount records.
+    </div>
+</section>

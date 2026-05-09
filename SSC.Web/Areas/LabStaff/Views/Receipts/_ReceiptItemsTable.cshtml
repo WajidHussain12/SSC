@@ -1,0 +1,30 @@
+@model IReadOnlyList<LabReceiptItemViewModel>
+
+<div class="overflow-x-auto rounded-md border border-gray-200 bg-white shadow-sm">
+    <table class="min-w-full divide-y divide-gray-200 text-sm">
+        <thead class="bg-gray-50 text-left text-xs uppercase tracking-wide text-gray-500">
+            <tr>
+                <th class="px-4 py-3">Patient</th>
+                <th class="px-4 py-3">Barcode</th>
+                <th class="px-4 py-3">CN</th>
+                <th class="px-4 py-3">Condition</th>
+                <th class="px-4 py-3">Received At</th>
+                <th class="px-4 py-3">Remarks</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+            @foreach (var item in Model)
+            {
+                var badge = !item.IsResolved ? "bg-amber-50 text-amber-700" : item.Condition == 1 ? "bg-green-50 text-green-700" : "bg-red-50 text-red-700";
+                <tr>
+                    <td class="px-4 py-3 font-medium text-gray-900">@item.PatientName</td>
+                    <td class="px-4 py-3">@item.BarcodeValue</td>
+                    <td class="px-4 py-3">@item.CNNumber</td>
+                    <td class="px-4 py-3"><span class="rounded-md px-2 py-1 text-xs font-medium @badge">@(item.IsResolved ? item.Condition.ToString() : "Pending Scan")</span></td>
+                    <td class="px-4 py-3">@item.LabReceivedAt?.ToLocalTime().ToString("g")</td>
+                    <td class="px-4 py-3">@item.Remarks</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

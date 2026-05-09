@@ -1,0 +1,22 @@
+@model IReadOnlyList<BmuRiderAssignmentViewModel>
+@{
+    ViewData["Title"] = "My Assignments";
+}
+
+<section class="space-y-6">
+    <div>
+        <h1 class="text-2xl font-semibold text-gray-950">My Assignments</h1>
+        <p class="mt-1 text-sm text-gray-600">Assigned BMU pickup jobs and lab destinations.</p>
+    </div>
+    <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        @foreach (var item in Model)
+        {
+            <a asp-action="Details" asp-route-id="@item.Id" class="rounded-md border border-gray-200 bg-white p-4 shadow-sm transition hover:border-blue-300">
+                <div class="text-sm font-semibold text-blue-700">@item.AssignmentNumber</div>
+                <div class="mt-2 text-base font-semibold text-gray-950">@item.BmuName</div>
+                <div class="text-sm text-gray-600">@item.LaboratoryName</div>
+                <div class="mt-3 text-sm text-gray-500">@item.PickupScannedItems / @item.TotalItems scanned</div>
+            </a>
+        }
+    </div>
+</section>

@@ -1,0 +1,9 @@
+/* SSC.Web Layout Scoped Styles */
+/* All primary styling is handled via Tailwind CSS utility classes. */
+/* This file is retained for any future component-scoped CSS isolation needs. */
+
+a.navbar-brand {
+  white-space: normal;
+  text-align: center;
+  word-break: break-all;
+}

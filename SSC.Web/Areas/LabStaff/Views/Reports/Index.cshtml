@@ -1,0 +1,120 @@
+@model IReadOnlyList<LabReportWorklistItemViewModel>
+@{
+    ViewData["Title"] = "Lab Reports";
+
+    static string StatusText(int status) => status switch
+    {
+        1 => "Pending",
+        2 => "Processing",
+        3 => "Ready",
+        4 => "Uploaded",
+        5 => "Sent",
+        6 => "Replaced",
+        7 => "Closed",
+        _ => "Unknown"
+    };
+
+    static string StatusBadge(int status, bool finalized) => finalized
+        ? "bg-green-50 text-green-700"
+        : status switch
+        {
+            3 => "bg-blue-50 text-blue-700",
+            4 => "bg-amber-50 text-amber-700",
+            5 => "bg-green-50 text-green-700",
+            _ => "bg-gray-100 text-gray-700"
+        };
+}
+
+<section class="space-y-6">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+            <h1 class="text-2xl font-semibold text-gray-950">Lab Reports</h1>
+            <p class="mt-1 text-sm text-gray-600">Prepare, upload, and finalize reports for lab-received samples.</p>
+        </div>
+        <a asp-area="LabStaff" asp-controller="Receipts" asp-action="Index" class="inline-flex items-center gap-2 rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 shadow-sm">
+            <i class="fa-solid fa-vial-circle-check"></i>
+            Lab Receipts
+        </a>
+    </div>
+
+    @if (TempData["SuccessMessage"] is string successMessage)
+    {
+        <div class="rounded-md border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">@successMessage</div>
+    }
+    @if (TempData["ErrorMessage"] is string errorMessage)
+    {
+        <div class="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">@errorMessage</div>
+    }
+
+    <div class="overflow-hidden rounded-md border border-gray-200 bg-white shadow-sm">
+        <table class="min-w-full divide-y divide-gray-200 text-sm">
+            <thead class="bg-gray-50 text-left text-xs uppercase tracking-wide text-gray-500">
+                <tr>
+                    <th class="px-4 py-3">Patient</th>
+                    <th class="px-4 py-3">Ticket</th>
+                    <th class="px-4 py-3">Barcode / CN</th>
+                    <th class="px-4 py-3">Received</th>
+                    <th class="px-4 py-3">Report</th>
+                    <th class="px-4 py-3 text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+                @if (Model.Count == 0)
+                {
+                    <tr>
+                        <td colspan="6" class="px-4 py-10 text-center text-sm text-gray-500">
+                            No lab-received samples are ready for report processing yet.
+                        </td>
+                    </tr>
+                }
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td class="px-4 py-3">
+                            <div class="font-medium text-gray-950">@item.PatientName</div>
+                            <div class="text-xs text-gray-500">@item.PatientMobileNumber</div>
+                        </td>
+                        <td class="px-4 py-3 font-medium text-blue-700">@item.TicketNumber</td>
+                        <td class="px-4 py-3">
+                            <div>@item.BarcodeValue</div>
+                            <div class="text-xs text-gray-500">CN: @item.CNNumber</div>
+                        </td>
+                        <td class="px-4 py-3">@item.LabReceivedAt?.ToLocalTime().ToString("g")</td>
+                        <td class="px-4 py-3">
+                            <span class="rounded-md px-2 py-1 text-xs font-medium @StatusBadge(item.ReportStatus, item.IsFinalized)">
+                                @(item.IsFinalized ? "Finalized" : StatusText(item.ReportStatus))
+                            </span>
+                            @if (item.HasUpload && !item.IsFinalized)
+                            {
+                                <div class="mt-1 text-xs text-amber-700">Upload pending finalization</div>
+                            }
+                        </td>
+                        <td class="px-4 py-3 text-right">
+                            @if (item.LabReportId.HasValue)
+                            {
+                                <a asp-action="Details" asp-route-id="@item.LabReportId" class="font-medium text-blue-700">Details</a>
+                                @if (!item.IsFinalized)
+                                {
+                                    <span class="text-gray-300">|</span>
+                                    <a asp-action="Upload" asp-route-id="@item.LabReportId" class="font-medium text-blue-700">Upload</a>
+                                }
+                            }
+                            else
+                            {
+                                <form asp-action="MarkReady" method="post" class="inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="SampleTicketId" value="@item.SampleTicketId" />
+                                    <input type="hidden" name="SampleBarcodeId" value="@item.SampleBarcodeId" />
+                                    <button class="inline-flex items-center gap-2 rounded-md bg-blue-600 px-3 py-2 text-xs font-semibold text-white">
+                                        <i class="fa-solid fa-clipboard-check"></i>
+                                        Mark Ready
+                                    </button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

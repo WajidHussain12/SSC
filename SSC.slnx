@@ -1,0 +1,18 @@
+<Solution>
+  <Folder Name="/src/" />
+  <Folder Name="/src/Core/">
+    <Project Path="SSC.Application/SSC.Application.csproj" />
+    <Project Path="SSC.Domain/SSC.Domain.csproj" />
+  </Folder>
+  <Folder Name="/src/Infrastructure/">
+    <Project Path="SSC.Infrastructure/SSC.Infrastructure.csproj" />
+    <Project Path="SSC.Persistence/SSC.Persistence.csproj" />
+  </Folder>
+  <Folder Name="/src/Presentation/" />
+  <Folder Name="/src/Presentation/Api/">
+    <Project Path="SSC.API/SSC.API.csproj" />
+  </Folder>
+  <Folder Name="/src/Presentation/Web/">
+    <Project Path="SSC.Web/SSC.Web.csproj" />
+  </Folder>
+</Solution>

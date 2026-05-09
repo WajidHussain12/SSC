@@ -1,0 +1,15 @@
+[
+  {
+    "Name": "SRT",
+    "Projects": [
+      {
+        "Path": "SSC.API\\SSC.API.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "SSC.Web\\SSC.Web.csproj",
+        "Action": "Start"
+      }
+    ]
+  }
+]

@@ -1,0 +1,37 @@
+@model IReadOnlyList<NavigationMenuItemViewModel>
+
+@if (Model.Count == 0)
+{
+    <div class="px-3 py-2 text-xs font-medium uppercase tracking-wide text-gray-400">No menu available</div>
+}
+else
+{
+    <nav class="space-y-5" aria-label="Sidebar navigation">
+        @foreach (var root in Model)
+        {
+            <div>
+                <div class="mb-2 flex items-center gap-2 px-3 text-xs font-semibold uppercase tracking-wide text-gray-500">
+                    @if (!string.IsNullOrWhiteSpace(root.IconCssClass))
+                    {
+                        <i class="@root.IconCssClass text-gray-400"></i>
+                    }
+                    <span>@root.Title</span>
+                </div>
+
+                <div class="space-y-1">
+                    @foreach (var child in root.Children)
+                    {
+                        <a href="@(child.Route ?? "#")"
+                           class="flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-gray-700 transition hover:bg-blue-50 hover:text-blue-700">
+                            @if (!string.IsNullOrWhiteSpace(child.IconCssClass))
+                            {
+                                <i class="@child.IconCssClass w-4 text-center text-gray-400"></i>
+                            }
+                            <span>@child.Title</span>
+                        </a>
+                    }
+                </div>
+            </div>
+        }
+    </nav>
+}

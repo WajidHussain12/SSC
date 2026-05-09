@@ -1,0 +1,76 @@
+@model PickupRequestPageViewModel
+@{
+    ViewData["Title"] = "Pickup Queue";
+}
+
+<section class="space-y-6">
+    <div>
+        <h1 class="text-2xl font-semibold text-gray-950">@Model.Title</h1>
+        <p class="mt-1 text-sm text-gray-600">@Model.Description</p>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.SuccessMessage))
+    {
+        <div class="rounded-md border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">@Model.SuccessMessage</div>
+    }
+    @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+    {
+        <div class="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">@Model.ErrorMessage</div>
+    }
+
+    <div class="overflow-x-auto rounded-md border border-gray-200 bg-white shadow-sm">
+        <table class="min-w-full divide-y divide-gray-200 text-sm">
+            <thead class="bg-gray-50 text-left text-xs uppercase tracking-wide text-gray-500">
+                <tr>
+                    <th class="px-4 py-3">Select</th>
+                    <th class="px-4 py-3">Request</th>
+                    <th class="px-4 py-3">BMU / Lab</th>
+                    <th class="px-4 py-3">Samples</th>
+                    <th class="px-4 py-3">Status</th>
+                    <th class="px-4 py-3">Open</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+                @foreach (var request in Model.Requests)
+                {
+                    <tr>
+                        <td class="px-4 py-3">
+                            <input form="assign-form" type="checkbox" name="PickupRequestIds" value="@request.Id" class="rounded border-gray-300" />
+                        </td>
+                        <td class="px-4 py-3">
+                            <div class="font-medium text-gray-950">@request.RequestNumber</div>
+                            <div class="text-xs text-gray-500">@request.RequestedAt.ToLocalTime().ToString("g")</div>
+                        </td>
+                        <td class="px-4 py-3">
+                            <div>@request.BmuName</div>
+                            <div class="text-xs text-gray-500">@request.LabName</div>
+                        </td>
+                        <td class="px-4 py-3">@request.PendingSampleCount</td>
+                        <td class="px-4 py-3">@request.Status</td>
+                        <td class="px-4 py-3">
+                            <a asp-action="Details" asp-route-id="@request.Id" class="font-semibold text-blue-700">Details</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <form id="assign-form" asp-action="Assign" method="post" class="grid gap-3 rounded-md border border-gray-200 bg-white p-4 shadow-sm md:grid-cols-[1fr_auto_auto]">
+        @Html.AntiForgeryToken()
+        <select name="RiderId" required class="rounded-md border border-gray-300 px-3 py-2 text-sm">
+            <option value="">Select rider</option>
+            @foreach (var rider in Model.Riders)
+            {
+                <option value="@rider.RiderId">@rider.RiderName (@rider.AvailabilityStatus)</option>
+            }
+        </select>
+        <label class="inline-flex items-center gap-2 text-sm text-gray-700">
+            <input type="checkbox" name="IsUrgent" value="true" class="rounded border-gray-300" />
+            Urgent
+        </label>
+        <button class="rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700">
+            Assign Selected
+        </button>
+    </form>
+</section>

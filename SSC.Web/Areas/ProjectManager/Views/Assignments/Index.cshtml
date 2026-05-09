@@ -1,0 +1,36 @@
+@model IReadOnlyList<BmuRiderAssignmentViewModel>
+@{
+    ViewData["Title"] = "Rider Assignments";
+}
+
+<section class="space-y-6">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+            <h1 class="text-2xl font-semibold text-gray-950">Rider Assignments</h1>
+            <p class="mt-1 text-sm text-gray-600">BMU to laboratory sample pickup assignments.</p>
+        </div>
+        <a asp-action="Create" class="inline-flex items-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white">
+            <i class="fa-solid fa-route"></i>
+            New Assignment
+        </a>
+    </div>
+    <div class="overflow-hidden rounded-md border border-gray-200 bg-white shadow-sm">
+        <table class="min-w-full divide-y divide-gray-200 text-sm">
+            <thead class="bg-gray-50 text-left text-xs uppercase tracking-wide text-gray-500">
+                <tr><th class="px-4 py-3">Assignment</th><th class="px-4 py-3">Rider</th><th class="px-4 py-3">BMU</th><th class="px-4 py-3">Lab</th><th class="px-4 py-3">Progress</th></tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td class="px-4 py-3"><a asp-action="Details" asp-route-id="@item.Id" class="font-medium text-blue-700">@item.AssignmentNumber</a></td>
+                        <td class="px-4 py-3">@item.RiderName</td>
+                        <td class="px-4 py-3">@item.BmuName</td>
+                        <td class="px-4 py-3">@item.LaboratoryName</td>
+                        <td class="px-4 py-3">@item.PickupScannedItems / @item.TotalItems</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

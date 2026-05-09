@@ -1,0 +1,43 @@
+@model AssignmentCreatePageViewModel
+@{
+    ViewData["Title"] = "Create Assignment";
+}
+
+<section class="space-y-6">
+    <div>
+        <h1 class="text-2xl font-semibold text-gray-950">Create Assignment</h1>
+        <p class="mt-1 text-sm text-gray-600">Assign an active rider to one BMU and destination laboratory.</p>
+    </div>
+    @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+    {
+        <div class="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">@Model.ErrorMessage</div>
+    }
+    <form asp-action="Create" method="post" class="space-y-4 rounded-md border border-gray-200 bg-white p-5 shadow-sm">
+        @Html.AntiForgeryToken()
+        <select asp-for="Form.RiderId" name="RiderId" class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm">
+            <option value="">Select rider</option>
+            @foreach (var rider in Model.Riders)
+            {
+                <option value="@rider.RiderId">@rider.FullName</option>
+            }
+        </select>
+        <select asp-for="Form.BmuId" name="BmuId" class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm">
+            <option value="">Select BMU with pending samples</option>
+            @foreach (var bmu in Model.PendingBmus)
+            {
+                <option value="@bmu.BmuId">@bmu.BmuName (@bmu.PendingBarcodes samples)</option>
+            }
+        </select>
+        <select asp-for="Form.LaboratoryId" name="LaboratoryId" class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm">
+            <option value="">Select laboratory</option>
+            @foreach (var lab in Model.Lookups.Laboratories)
+            {
+                <option value="@lab.Id">@lab.Name</option>
+            }
+        </select>
+        <button class="inline-flex items-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white">
+            <i class="fa-solid fa-paper-plane"></i>
+            Assign Rider
+        </button>
+    </form>
+</section>

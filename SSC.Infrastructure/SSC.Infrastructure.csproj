@@ -1,0 +1,26 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SSC.Application\SSC.Application.csproj" />
+    <ProjectReference Include="..\SSC.Domain\SSC.Domain.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="SeedData\ConfigurationEntitiesSeed\" />
+    <Folder Include="SeedData\CoreEntitiesSeed\" />
+    <Folder Include="SeedData\SecurityUserManagementEntitiesSeed\" />
+    <Folder Include="Repositories\" />
+    <Folder Include="Services\Identity\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="QRCoder" Version="1.8.0" />
+  </ItemGroup>
+
+</Project>

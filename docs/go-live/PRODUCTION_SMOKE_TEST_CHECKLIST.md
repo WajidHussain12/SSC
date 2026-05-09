@@ -1,0 +1,24 @@
+# Production Smoke Test Checklist
+
+- [ ] Web root `/` redirects to `/Auth/Login`.
+- [ ] Admin login succeeds.
+- [ ] Admin dashboard loads.
+- [ ] Dynamic menu renders.
+- [ ] API `/api/auth/me` works with authentication.
+- [ ] API without token returns 401.
+- [ ] Admin can open reports and tracking.
+- [ ] BMU Staff sample registration page opens.
+- [ ] Project Manager assignment page opens.
+- [ ] Rider assignment page opens.
+- [ ] Lab receipt page opens.
+- [ ] Lab report page opens.
+- [ ] File upload validation rejects missing file.
+- [ ] Unsupported file extension is rejected.
+- [ ] Logout works.
+- [ ] Protected page after logout redirects to login.
+- [ ] Logs do not show secrets.
+- [ ] No stack traces are shown to users.
+- [ ] Upload folder is writable.
+- [ ] Database connection is stable.
+- [ ] SMS/WhatsApp notification logs are created on report finalization.
+- [ ] Provider TestMode or live provider status is verified according to approved configuration.

@@ -1,0 +1,46 @@
+@model IReadOnlyList<LabReceiptSummaryViewModel>
+@{
+    ViewData["Title"] = "Lab Receipts";
+}
+
+<section class="space-y-6">
+    <div>
+        <h1 class="text-2xl font-semibold text-gray-950">Lab Receipts</h1>
+        <p class="mt-1 text-sm text-gray-600">Rider deliveries pending lab POD confirmation.</p>
+    </div>
+
+    <div class="overflow-hidden rounded-md border border-gray-200 bg-white shadow-sm">
+        <table class="min-w-full divide-y divide-gray-200 text-sm">
+            <thead class="bg-gray-50 text-left text-xs uppercase tracking-wide text-gray-500">
+                <tr>
+                    <th class="px-4 py-3">Assignment</th>
+                    <th class="px-4 py-3">Rider</th>
+                    <th class="px-4 py-3">BMU</th>
+                    <th class="px-4 py-3">Samples</th>
+                    <th class="px-4 py-3">Status</th>
+                    <th class="px-4 py-3">Arrival</th>
+                    <th class="px-4 py-3">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+                @foreach (var item in Model)
+                {
+                    var badge = item.IssueCount > 0 ? "bg-red-50 text-red-700" : item.PendingCount > 0 ? "bg-amber-50 text-amber-700" : "bg-green-50 text-green-700";
+                    <tr>
+                        <td class="px-4 py-3 font-medium text-blue-700">@item.AssignmentNumber</td>
+                        <td class="px-4 py-3">@item.RiderName</td>
+                        <td class="px-4 py-3">@item.BmuName</td>
+                        <td class="px-4 py-3">@item.ReceivedCount received · @item.PendingCount pending · @item.IssueCount issues</td>
+                        <td class="px-4 py-3"><span class="rounded-md px-2 py-1 text-xs font-medium @badge">@item.ReceivingStatus</span></td>
+                        <td class="px-4 py-3">@item.ArrivalTime?.ToLocalTime().ToString("g")</td>
+                        <td class="px-4 py-3">
+                            <a asp-action="Details" asp-route-id="@item.AssignmentId" class="font-medium text-blue-700">Details</a>
+                            <span class="text-gray-300">|</span>
+                            <a asp-action="Scan" asp-route-id="@item.AssignmentId" class="font-medium text-blue-700">Scan</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

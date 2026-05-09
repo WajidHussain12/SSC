@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Folder Include="Routing\" />
+  </ItemGroup>
+
+  <!-- Auto-build Tailwind CSS before .NET build -->
+  <Target Name="BuildTailwindCSS" BeforeTargets="Build">
+    <Exec Command="npm run css:build" WorkingDirectory="$(ProjectDir)" />
+  </Target>
+
+  <!-- Serve Font Awesome from local NPM assets; no CDN usage. -->
+  <Target Name="CopyFontAwesomeAssets" BeforeTargets="Build"
+          Condition="Exists('$(ProjectDir)node_modules\@fortawesome\fontawesome-free\css\all.min.css')">
+    <ItemGroup>
+      <FontAwesomeCss Include="$(ProjectDir)node_modules\@fortawesome\fontawesome-free\css\all.min.css" />
+      <FontAwesomeWebFonts Include="$(ProjectDir)node_modules\@fortawesome\fontawesome-free\webfonts\**\*.*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(FontAwesomeCss)"
+          DestinationFolder="$(ProjectDir)wwwroot\lib\fontawesome\css"
+          SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(FontAwesomeWebFonts)"
+          DestinationFiles="@(FontAwesomeWebFonts->'$(ProjectDir)wwwroot\lib\fontawesome\webfonts\%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+  </Target>
+
+  <!-- Serve SignalR browser client from local NPM assets; no CDN usage. -->
+  <Target Name="CopySignalRAssets" BeforeTargets="Build"
+          Condition="Exists('$(ProjectDir)node_modules\@microsoft\signalr\dist\browser\signalr.min.js')">
+    <ItemGroup>
+      <SignalRBrowserClient Include="$(ProjectDir)node_modules\@microsoft\signalr\dist\browser\signalr.min.js" />
+    </ItemGroup>
+    <Copy SourceFiles="@(SignalRBrowserClient)"
+          DestinationFolder="$(ProjectDir)wwwroot\lib\signalr"
+          SkipUnchangedFiles="true" />
+  </Target>
+
+</Project>

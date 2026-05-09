@@ -1,0 +1,97 @@
+@model LabReceiptScanPageViewModel
+@{
+    ViewData["Title"] = "Scan Lab Receipt";
+}
+
+<section class="space-y-6">
+    <div>
+        <h1 class="text-2xl font-semibold text-gray-950">Scan Lab Receipt</h1>
+        <p class="mt-1 text-sm text-gray-600">@Model.Details.Summary.AssignmentNumber · @Model.Details.Summary.BmuName → @Model.Details.Summary.LaboratoryName</p>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.SuccessMessage))
+    {
+        <div class="rounded-md border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">@Model.SuccessMessage</div>
+    }
+    @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+    {
+        <div class="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">@Model.ErrorMessage</div>
+    }
+
+    <div class="grid gap-6 xl:grid-cols-[24rem_1fr]">
+        <div class="space-y-4">
+            <form asp-action="Scan" asp-route-id="@Model.Details.Summary.AssignmentId" method="post" data-scanner-form data-geo-form data-offline-action-type="6" data-offline-entity-type="BmuRiderAssignment" data-assignment-id="@Model.Details.Summary.AssignmentId" class="space-y-4 rounded-md border border-blue-100 bg-blue-50 p-4 shadow-sm sm:p-5">
+                @Html.AntiForgeryToken()
+                <h2 class="text-base font-semibold text-gray-950">Barcode/CN Scan</h2>
+                <input type="hidden" name="Platform" value="Web" />
+                <input type="hidden" name="CapturedAt" data-geo-field="CapturedAt" />
+                <input type="hidden" name="ClientActionId" data-client-action-id />
+                <input type="hidden" name="Latitude" data-geo-field="Latitude" />
+                <input type="hidden" name="Longitude" data-geo-field="Longitude" />
+                <input type="hidden" name="AccuracyMeters" data-geo-field="AccuracyMeters" />
+                <input name="BarcodeValue" data-scanner-input placeholder="Barcode value" class="w-full rounded-md border border-blue-200 px-3 py-3 font-mono text-base" autocomplete="off" autofocus />
+                <input name="CNNumber" placeholder="CN number" class="w-full rounded-md border border-blue-200 px-3 py-3 font-mono text-base" autocomplete="off" />
+                <select name="ScanSource" class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm">
+                    <option value="1">Desktop Scanner</option>
+                    <option value="2">Mobile Web Camera</option>
+                    <option value="3">Mobile App Camera</option>
+                    <option value="4">Manual</option>
+                </select>
+                <input name="Remarks" placeholder="Remarks optional" class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm" />
+                <div class="grid gap-2 sm:grid-cols-[1fr_auto]">
+                    <button class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white">
+                        <i class="fa-solid fa-barcode"></i>
+                        Receive Scan
+                    </button>
+                    <button type="button" data-camera-placeholder class="inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-blue-200 bg-white px-4 py-2 text-sm font-semibold text-blue-700">
+                        <i class="fa-solid fa-camera"></i>
+                        Camera
+                    </button>
+                </div>
+            </form>
+
+            <form asp-action="Complete" asp-route-id="@Model.Details.Summary.AssignmentId" method="post" data-geo-form class="rounded-md border border-gray-200 bg-white p-5 shadow-sm">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="Platform" value="Web" />
+                <input type="hidden" name="CapturedAt" data-geo-field="CapturedAt" />
+                <input type="hidden" name="ClientActionId" data-client-action-id />
+                <input type="hidden" name="Latitude" data-geo-field="Latitude" />
+                <input type="hidden" name="Longitude" data-geo-field="Longitude" />
+                <input type="hidden" name="AccuracyMeters" data-geo-field="AccuracyMeters" />
+                <button class="inline-flex w-full items-center justify-center gap-2 rounded-md bg-green-600 px-4 py-2 text-sm font-semibold text-white">
+                    <i class="fa-solid fa-circle-check"></i>
+                    Complete Lab Receipt
+                </button>
+                <p class="mt-2 text-xs text-gray-500">Completion is blocked until every sample has a final condition.</p>
+            </form>
+        </div>
+
+        <div class="space-y-4">
+            <div class="rounded-md border border-gray-200 bg-white p-5 shadow-sm">
+                <h2 class="text-base font-semibold text-gray-950">Set Condition</h2>
+                <form asp-action="Condition" asp-route-id="@Model.Details.Summary.AssignmentId" method="post" class="mt-4 grid gap-3 md:grid-cols-[1fr_12rem_1fr_auto]">
+                    @Html.AntiForgeryToken()
+                    <select name="SampleBarcodeId" class="rounded-md border border-gray-300 px-3 py-2 text-sm">
+                        @foreach (var item in Model.Details.Items)
+                        {
+                            <option value="@item.SampleBarcodeId">@item.CNNumber - @item.PatientName</option>
+                        }
+                    </select>
+                    <select name="Condition" class="rounded-md border border-gray-300 px-3 py-2 text-sm">
+                        <option value="1">Received</option>
+                        <option value="2">Missing</option>
+                        <option value="3">Damaged</option>
+                        <option value="4">Broken</option>
+                        <option value="5">Rejected</option>
+                        <option value="6">Leaked</option>
+                        <option value="7">Other</option>
+                    </select>
+                    <input name="Remarks" placeholder="Remarks required for issues" class="rounded-md border border-gray-300 px-3 py-2 text-sm" />
+                    <button class="min-h-11 rounded-md bg-gray-900 px-4 py-2 text-sm font-semibold text-white">Save</button>
+                </form>
+            </div>
+
+            <partial name="_ReceiptItemsTable" model="Model.Details.Items" />
+        </div>
+    </div>
+</section>

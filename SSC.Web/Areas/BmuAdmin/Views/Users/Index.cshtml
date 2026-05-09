@@ -1,0 +1,75 @@
+@model UserManagementPageViewModel
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<section class="space-y-6">
+    <div>
+        <h1 class="text-2xl font-semibold text-gray-950">@Model.Title</h1>
+        <p class="mt-1 text-sm text-gray-600">@Model.Description</p>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.SuccessMessage))
+    {
+        <div class="rounded-md border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">@Model.SuccessMessage</div>
+    }
+    @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+    {
+        <div class="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">@Model.ErrorMessage</div>
+    }
+
+    <div class="grid gap-6 xl:grid-cols-[24rem_1fr]">
+        <form asp-action="Index" method="post" class="space-y-4 rounded-md border border-gray-200 bg-white p-5 shadow-sm">
+            @Html.AntiForgeryToken()
+            <h2 class="text-base font-semibold text-gray-950">Create BMU Staff</h2>
+            <input asp-for="Form.FullName" name="FullName" placeholder="Full name" class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm" />
+            <input asp-for="Form.Email" name="Email" placeholder="Email" class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm" />
+            <input asp-for="Form.Password" name="Password" type="password" placeholder="Password" class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm" autocomplete="new-password" />
+            <input asp-for="Form.ContactNumber" name="ContactNumber" placeholder="Contact number" class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm" />
+
+            @if (Model.RequiresBmu)
+            {
+                <select asp-for="Form.BmuId" name="BmuId" class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm">
+                    <option value="">Select BMU</option>
+                    @foreach (var bmu in Model.Lookups.Bmus)
+                    {
+                        <option value="@bmu.Id">@bmu.Name</option>
+                    }
+                </select>
+            }
+
+            <label class="flex items-center gap-2 text-sm text-gray-700">
+                <input asp-for="Form.IsActive" name="IsActive" class="rounded border-gray-300" />
+                Active
+            </label>
+            <button class="inline-flex w-full items-center justify-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700">
+                <i class="fa-solid fa-user-plus"></i>
+                Create Staff User
+            </button>
+        </form>
+
+        <div class="overflow-hidden rounded-md border border-gray-200 bg-white shadow-sm">
+            <table class="min-w-full divide-y divide-gray-200 text-sm">
+                <thead class="bg-gray-50 text-left text-xs uppercase tracking-wide text-gray-500">
+                    <tr>
+                        <th class="px-4 py-3">Name</th>
+                        <th class="px-4 py-3">Email</th>
+                        <th class="px-4 py-3">BMU</th>
+                        <th class="px-4 py-3">Status</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    @foreach (var user in Model.Users)
+                    {
+                        <tr>
+                            <td class="px-4 py-3 font-medium text-gray-900">@user.FullName</td>
+                            <td class="px-4 py-3 text-gray-600">@user.Email</td>
+                            <td class="px-4 py-3 text-gray-600">@user.BmuName</td>
+                            <td class="px-4 py-3">@(user.IsActive ? "Active" : "Inactive")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>

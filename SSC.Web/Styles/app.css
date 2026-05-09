@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+@source "../Views/**/*.cshtml";
+@source "../Areas/**/*.cshtml";
+@source "../Pages/**/*.cshtml";
+@source "../wwwroot/**/*.html";
+
+@theme {
+  --color-primary: #2563eb;
+  --color-primary-dark: #1d4ed8;
+  --color-danger: #dc2626;
+  --color-muted: #6b7280;
+}
+
+@layer base {
+  html {
+    font-size: 14px;
+    position: relative;
+    min-height: 100%;
+  }
+
+  @media (min-width: 768px) {
+    html {
+      font-size: 16px;
+    }
+  }
+
+  body {
+    margin-bottom: 60px;
+    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    @apply bg-gray-50 text-gray-900 antialiased;
+  }
+
+  a {
+    color: var(--color-primary);
+    text-decoration: none;
+  }
+
+  a:hover {
+    text-decoration: underline;
+  }
+}

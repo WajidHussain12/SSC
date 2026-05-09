@@ -1,0 +1,20 @@
+# Build output
+bin/
+obj/
+
+# Local secrets and environment files
+.env
+*.env
+appsettings.Production.json
+appsettings.Local.json
+appsettings.*.local.json
+
+# Runtime data
+logs/
+*.log
+uploads/
+temp/
+
+# Publish/package output
+artifacts/publish/
+artifacts/package/

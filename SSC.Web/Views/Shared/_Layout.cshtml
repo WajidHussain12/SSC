@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en" class="min-h-screen">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - SRT</title>
+    <meta name="description" content="Sindh sample tracking system" />
+    <link rel="stylesheet" href="~/lib/fontawesome/css/all.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/SSC.Web.styles.css" asp-append-version="true" />
+</head>
+<body class="min-h-screen bg-gray-50 text-gray-900 antialiased">
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <div class="min-h-screen lg:grid lg:grid-cols-[18rem_1fr]">
+            <aside id="sidebar"
+                   class="fixed inset-y-0 left-0 z-40 hidden w-72 border-r border-gray-200 bg-white lg:block">
+                <div class="flex h-16 items-center gap-3 border-b border-gray-200 px-5">
+                    <div class="flex h-10 w-10 items-center justify-center rounded-md bg-blue-600 text-white">
+                        <i class="fa-solid fa-vial-circle-check"></i>
+                    </div>
+                    <div>
+                        <div class="text-sm font-semibold text-gray-950">SRT Portal</div>
+                        <div class="text-xs text-gray-500">Leopards Courier Services</div>
+                    </div>
+                </div>
+                <div class="h-[calc(100vh-4rem)] overflow-y-auto px-3 py-4">
+                    @await Component.InvokeAsync("Navigation")
+                </div>
+            </aside>
+
+            <div class="lg:col-start-2">
+                <header class="sticky top-0 z-30 border-b border-gray-200 bg-white/95 backdrop-blur">
+                    <div class="flex h-16 items-center justify-between px-4 sm:px-6 lg:px-8">
+                        <div class="flex items-center gap-3">
+                            <button type="button"
+                                    id="mobile-sidebar-btn"
+                                    class="inline-flex h-10 w-10 items-center justify-center rounded-md border border-gray-200 text-gray-600 lg:hidden"
+                                    aria-controls="mobile-sidebar"
+                                    aria-expanded="false">
+                                <i class="fa-solid fa-bars"></i>
+                            </button>
+                            <div>
+                                <div class="text-sm font-semibold text-gray-950">@ViewData["Title"]</div>
+                                <div class="text-xs text-gray-500">Sindh sample tracking system</div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-3">
+                            <div class="hidden text-right sm:block">
+                                <div class="text-sm font-medium text-gray-900">@User.Identity.Name</div>
+                                <div class="text-xs text-gray-500">@User.Claims.FirstOrDefault(claim => claim.Type == System.Security.Claims.ClaimTypes.Role)?.Value</div>
+                            </div>
+                            <form asp-area="" asp-controller="Auth" asp-action="Logout" method="post">
+                                @Html.AntiForgeryToken()
+                                <button type="submit"
+                                        class="inline-flex items-center gap-2 rounded-md border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50">
+                                    <i class="fa-solid fa-right-from-bracket"></i>
+                                    <span class="hidden sm:inline">Logout</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div id="mobile-sidebar" class="hidden border-t border-gray-200 bg-white px-4 py-4 lg:hidden">
+                        @await Component.InvokeAsync("Navigation")
+                    </div>
+                </header>
+
+                <main role="main" class="px-4 py-6 sm:px-6 lg:px-8">
+                    @RenderBody()
+                </main>
+            </div>
+        </div>
+    }
+    else
+    {
+        <main role="main" class="min-h-screen">
+            @RenderBody()
+        </main>
+    }
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/signalr/signalr.min.js" asp-append-version="true"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/realtime.js" asp-append-version="true"></script>
+    <script>
+        document.getElementById('mobile-sidebar-btn')?.addEventListener('click', function () {
+            const menu = document.getElementById('mobile-sidebar');
+            menu?.classList.toggle('hidden');
+            this.setAttribute('aria-expanded', menu?.classList.contains('hidden') ? 'false' : 'true');
+        });
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

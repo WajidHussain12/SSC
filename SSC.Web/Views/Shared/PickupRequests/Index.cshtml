@@ -1,0 +1,70 @@
+@model PickupRequestPageViewModel
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<section class="space-y-6">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+            <h1 class="text-2xl font-semibold text-gray-950">@Model.Title</h1>
+            <p class="mt-1 text-sm text-gray-600">@Model.Description</p>
+        </div>
+        <a asp-action="Create" class="inline-flex items-center justify-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700">
+            <i class="fa-solid fa-plus"></i>
+            New Request
+        </a>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.SuccessMessage))
+    {
+        <div class="rounded-md border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">@Model.SuccessMessage</div>
+    }
+    @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+    {
+        <div class="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">@Model.ErrorMessage</div>
+    }
+
+    <div class="overflow-x-auto rounded-md border border-gray-200 bg-white shadow-sm">
+        <table class="min-w-full divide-y divide-gray-200 text-sm">
+            <thead class="bg-gray-50 text-left text-xs uppercase tracking-wide text-gray-500">
+                <tr>
+                    <th class="px-4 py-3">Request</th>
+                    <th class="px-4 py-3">BMU / Lab</th>
+                    <th class="px-4 py-3">Samples</th>
+                    <th class="px-4 py-3">Rider</th>
+                    <th class="px-4 py-3">Status</th>
+                    <th class="px-4 py-3">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+                @if (Model.Requests.Count == 0)
+                {
+                    <tr>
+                        <td colspan="6" class="px-4 py-10 text-center text-sm text-gray-500">No pickup requests found yet.</td>
+                    </tr>
+                }
+                @foreach (var request in Model.Requests)
+                {
+                    <tr>
+                        <td class="px-4 py-3">
+                            <div class="font-medium text-gray-950">@request.RequestNumber</div>
+                            <div class="text-xs text-gray-500">@request.RequestedAt.ToLocalTime().ToString("g")</div>
+                        </td>
+                        <td class="px-4 py-3">
+                            <div>@request.BmuName</div>
+                            <div class="text-xs text-gray-500">@request.LabName</div>
+                        </td>
+                        <td class="px-4 py-3">@request.PendingSampleCount</td>
+                        <td class="px-4 py-3">@request.AssignedRiderName</td>
+                        <td class="px-4 py-3">
+                            <span class="rounded-md bg-blue-50 px-2 py-1 text-xs font-semibold text-blue-700">@request.Status</span>
+                        </td>
+                        <td class="px-4 py-3">
+                            <a asp-action="Details" asp-route-id="@request.Id" class="text-sm font-semibold text-blue-700 hover:text-blue-800">Open</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
