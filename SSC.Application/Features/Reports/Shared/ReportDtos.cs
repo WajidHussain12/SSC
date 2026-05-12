@@ -11,6 +11,12 @@ namespace SSC.Application.Features.Reports.Shared
         public string? Search { get; init; }
         public int Page { get; init; } = 1;
         public int PageSize { get; init; } = 25;
+
+        // BRD §9.2 filters
+        public string? TestType { get; init; }            // HIV, HEP, TB
+        public string? SmsStatus { get; init; }           // Sent, NotSent, Failed, Pending, Skipped
+        public string? DamageStatus { get; init; }        // Reported, NotReported
+        public string? GeofenceStatus { get; init; }      // Inside, Outside, Override, NotCaptured
     }
 
     public sealed class PagedResultDto<T>
@@ -34,7 +40,19 @@ namespace SSC.Application.Features.Reports.Shared
         public string BmuName { get; init; } = string.Empty;
         public string LaboratoryName { get; init; } = string.Empty;
         public string RiderName { get; init; } = string.Empty;
+        public string RiderCode { get; init; } = string.Empty;
         public string Status { get; init; } = string.Empty;
         public DateTimeOffset? OccurredAt { get; init; }
+
+        // BRD §9.2 / §10 listing fields
+        public string TestType { get; init; } = string.Empty;
+        public string Feedback { get; init; } = string.Empty;
+        public string SmsStatus { get; init; } = string.Empty;
+        public string PickupGeofenceStatus { get; init; } = string.Empty;
+        public string DeliveryGeofenceStatus { get; init; } = string.Empty;
+        public decimal? PickupDistanceMeters { get; init; }
+        public decimal? DeliveryDistanceMeters { get; init; }
+        public decimal? RouteDistanceMeters { get; init; }
+        public string Platform { get; init; } = string.Empty;
     }
 }

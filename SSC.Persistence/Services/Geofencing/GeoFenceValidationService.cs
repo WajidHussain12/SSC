@@ -86,13 +86,27 @@ namespace SSC.Persistence.Services.Geofencing
             var accuracyAllowed = !request.AccuracyMeters.HasValue ||
                                   _options.MaxAllowedAccuracyMeters <= 0 ||
                                   request.AccuracyMeters.Value <= _options.MaxAllowedAccuracyMeters;
-            var canProceed = inside && accuracyAllowed || !_options.EnableStrictValidation;
+
+            var baseAllowed = inside && accuracyAllowed;
+            var overrideAllowed = !baseAllowed
+                                  && request.ProjectManagerOverrideRequested
+                                  && _options.AllowProjectManagerOverride;
+            var canProceed = baseAllowed || overrideAllowed || !_options.EnableStrictValidation;
+            var overrideUsed = overrideAllowed && !baseAllowed;
+
             var message = inside
                 ? "Location is inside configured geofence."
                 : "Location is outside configured geofence.";
             if (!accuracyAllowed)
             {
                 message += " Location accuracy is outside the configured limit.";
+            }
+            if (overrideUsed)
+            {
+                var reason = string.IsNullOrWhiteSpace(request.OverrideReason)
+                    ? "no reason provided"
+                    : request.OverrideReason!.Trim();
+                message += $" Project Manager override accepted (reason: {reason}).";
             }
 
             await AddLogAsync(
@@ -114,6 +128,9 @@ namespace SSC.Persistence.Services.Geofencing
                 DistanceMeters = distance,
                 AllowedRadiusMeters = radius,
                 AccuracyMeters = request.AccuracyMeters,
+                TargetLatitude = geofence.Latitude,
+                TargetLongitude = geofence.Longitude,
+                OverrideUsed = overrideUsed,
                 Message = message
             };
         }

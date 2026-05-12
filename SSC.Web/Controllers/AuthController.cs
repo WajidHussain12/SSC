@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using SSC.Web.Helpers;
 using SSC.Web.Models;
 using SSC.Web.Models.Auth;
 using SSC.Web.Services;
@@ -25,7 +26,7 @@ namespace SSC.Web.Controllers
         {
             if (User.Identity?.IsAuthenticated == true)
             {
-                return Redirect(GetDashboardRouteFromClaims());
+                return Redirect(Request.ToAppPath(GetDashboardRouteFromClaims()));
             }
 
             return View(new LoginViewModel { ReturnUrl = returnUrl });
@@ -68,7 +69,7 @@ namespace SSC.Web.Controllers
                 ? model.ReturnUrl!
                 : apiResult.Data.DefaultDashboardRoute;
 
-            return Redirect(destination);
+            return Redirect(Request.ToAppPath(destination));
         }
 
         [Authorize]

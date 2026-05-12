@@ -291,7 +291,10 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         try {
-            const response = await fetch('/Offline/Sync', {
+            // PathBase (set by _Layout from Request.PathBase) keeps this request
+            // inside the IIS sub-application (e.g. /SRTWEB/Offline/Sync) when present.
+            const pathBase = (window.SRT && window.SRT.pathBase) || '';
+            const response = await fetch(pathBase + '/Offline/Sync', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ platform: 1, actions: queue })

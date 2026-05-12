@@ -1,6 +1,58 @@
 @model DashboardViewModel
 @{
     ViewData["Title"] = Model.Title;
+
+    var registrationCards = new[]
+    {
+        new { Title = "BMU Admin",        Description = "Create a BMU administrator account for BMU-level staff management.", Area = "Admin", Controller = "BmuAdmins",        Icon = "fa-solid fa-building-user",    Tone = "blue"   },
+        new { Title = "BMU Staff",         Description = "Create BMU staff for patient & sample registration, barcode scans.", Area = "Admin", Controller = "BmuStaff",         Icon = "fa-solid fa-house-medical",    Tone = "green"  },
+        new { Title = "Lab Staff",         Description = "Create laboratory users for POD confirmation, report upload & SMS.", Area = "Admin", Controller = "LabStaff",         Icon = "fa-solid fa-flask",            Tone = "amber"  },
+        new { Title = "Project Manager",   Description = "Create a project manager for rider assignment & network monitoring.", Area = "Admin", Controller = "ProjectManagers",  Icon = "fa-solid fa-network-wired",    Tone = "slate"  },
+        new { Title = "Rider",             Description = "Create a rider account for pickup, in-transit, and delivery flow.",  Area = "Admin", Controller = "Riders",           Icon = "fa-solid fa-motorcycle",       Tone = "red"    }
+    };
+
+    static string CardToneClasses(string tone) => tone switch
+    {
+        "green" => "bg-green-50 text-green-700",
+        "amber" => "bg-amber-50 text-amber-700",
+        "red"   => "bg-red-50 text-red-700",
+        "slate" => "bg-slate-100 text-slate-700",
+        _       => "bg-blue-50 text-blue-700"
+    };
 }
 
 <partial name="_DashboardContent" model="Model" />
+
+<section class="mt-8">
+    <div class="rounded-md border border-gray-200 bg-white shadow-sm">
+        <div class="flex items-center justify-between gap-3 border-b border-gray-200 px-5 py-4">
+            <div>
+                <h2 class="text-base font-semibold text-gray-950">Quick User Registration</h2>
+                <p class="text-xs text-gray-500">Create role-specific accounts directly from the dashboard.</p>
+            </div>
+            <a asp-area="Admin" asp-controller="Users" asp-action="Index"
+               class="hidden text-sm font-medium text-blue-700 hover:underline sm:inline">
+                View all users →
+            </a>
+        </div>
+
+        <div class="grid gap-4 p-5 sm:grid-cols-2 xl:grid-cols-3">
+            @foreach (var card in registrationCards)
+            {
+                <a asp-area="@card.Area" asp-controller="@card.Controller" asp-action="Index"
+                   class="group flex items-start gap-4 rounded-md border border-gray-200 bg-white p-4 transition hover:border-blue-300 hover:shadow-sm">
+                    <div class="rounded-md p-3 @CardToneClasses(card.Tone)">
+                        <i class="@card.Icon text-lg"></i>
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2">
+                            <span class="text-sm font-semibold text-gray-950">@card.Title</span>
+                            <i class="fa-solid fa-arrow-right text-xs text-gray-400 transition group-hover:translate-x-1 group-hover:text-blue-600"></i>
+                        </div>
+                        <p class="mt-1 text-xs leading-relaxed text-gray-500">@card.Description</p>
+                    </div>
+                </a>
+            }
+        </div>
+    </div>
+</section>

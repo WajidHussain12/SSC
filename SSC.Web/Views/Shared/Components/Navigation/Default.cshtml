@@ -21,11 +21,20 @@ else
                 <div class="space-y-1">
                     @foreach (var child in root.Children)
                     {
-                        <a href="@(child.Route ?? "#")"
-                           class="flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-gray-700 transition hover:bg-blue-50 hover:text-blue-700">
+                        @* Navigation routes come from the API as root-relative paths
+                           (e.g. /Admin/Dashboard). Request.ToAppPath() prepends the
+                           current sub-application path (e.g. /SRTWEB) when present. *@
+                        var href = string.IsNullOrWhiteSpace(child.Route)
+                            ? "#"
+                            : Context.Request.ToAppPath(child.Route);
+                        var isActive = !string.IsNullOrWhiteSpace(child.Route) &&
+                                       Context.Request.Path.HasValue &&
+                                       Context.Request.Path.Value!.StartsWith(child.Route, StringComparison.OrdinalIgnoreCase);
+                        <a href="@href"
+                           class="flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition @(isActive ? "bg-blue-50 text-blue-700" : "text-gray-700 hover:bg-blue-50 hover:text-blue-700")">
                             @if (!string.IsNullOrWhiteSpace(child.IconCssClass))
                             {
-                                <i class="@child.IconCssClass w-4 text-center text-gray-400"></i>
+                                <i class="@child.IconCssClass w-4 text-center @(isActive ? "text-blue-600" : "text-gray-400")"></i>
                             }
                             <span>@child.Title</span>
                         </a>

@@ -15,6 +15,16 @@ namespace SSC.Persistence.Services.Reporting
 {
     public sealed class ReportingDashboardService : IReportingDashboardService
     {
+        private static readonly BmuRiderAssignmentStatus[] MileageCountedStatuses =
+        {
+            BmuRiderAssignmentStatus.ArrivedAtLab,
+            BmuRiderAssignmentStatus.LabConfirmationInProgress,
+            BmuRiderAssignmentStatus.LabConfirmed,
+            BmuRiderAssignmentStatus.Delivered,
+            BmuRiderAssignmentStatus.Completed,
+            BmuRiderAssignmentStatus.ResultNotified
+        };
+
         private readonly ApplicationDbContext _context;
         private readonly ReportExportSettings _exportSettings;
 
@@ -250,7 +260,11 @@ namespace SSC.Persistence.Services.Reporting
                 Metric("Total Damages Reported", await _context.SampleIssueFeedbacks.CountAsync(item => item.IssueType == SampleIssueType.Damaged, cancellationToken), "fa-solid fa-triangle-exclamation", "red"),
                 Metric("SMS Sent", await _context.SmsNotificationLogs.CountAsync(item => item.Status == NotificationStatus.Sent, cancellationToken), "fa-solid fa-comment-sms", "green"),
                 Metric("SMS Not Sent", await _context.SmsNotificationLogs.CountAsync(item => item.Status != NotificationStatus.Sent, cancellationToken), "fa-solid fa-comment-slash", "amber"),
+                Metric("Geofence Inside", await _context.TaskGeoFenceLogs.CountAsync(item => item.IsInsideGeofence == true, cancellationToken), "fa-solid fa-location-dot", "green"),
                 Metric("Geofence Outside", await _context.TaskGeoFenceLogs.CountAsync(item => item.IsInsideGeofence == false, cancellationToken), "fa-solid fa-location-crosshairs", "red"),
+                MileageCoverageMetric(await _context.BmuRiderAssignments
+                    .Where(item => item.RouteDistanceMeters.HasValue && MileageCountedStatuses.Contains(item.Status))
+                    .SumAsync(item => (decimal?)item.RouteDistanceMeters ?? 0m, cancellationToken)),
                 Metric("Reports Ready", await _context.LabReports.CountAsync(item => item.Status == LabReportStatus.Ready, cancellationToken), "fa-solid fa-clipboard-check", "blue"),
                 Metric("Reports Finalized", await _context.LabReports.CountAsync(item => item.IsFinalized, cancellationToken), "fa-solid fa-file-circle-check", "green"),
                 Metric("Delayed Assignments", await _context.BmuRiderAssignments.CountAsync(item => item.TimingStatus == DeliveryTimingStatus.Delayed, cancellationToken), "fa-solid fa-clock", "red"),
@@ -277,7 +291,10 @@ namespace SSC.Persistence.Services.Reporting
                 Metric("In Transit", await _context.BmuRiderAssignments.CountAsync(item => item.Status == BmuRiderAssignmentStatus.DepartedToLab || item.Status == BmuRiderAssignmentStatus.ArrivedAtLab, cancellationToken), "fa-solid fa-truck-fast", "amber"),
                 Metric("Lab Confirmed", await _context.BmuRiderAssignments.CountAsync(item => item.Status == BmuRiderAssignmentStatus.LabConfirmed, cancellationToken), "fa-solid fa-circle-check", "green"),
                 Metric("Delayed", await _context.BmuRiderAssignments.CountAsync(item => item.TimingStatus == DeliveryTimingStatus.Delayed, cancellationToken), "fa-solid fa-clock", "red"),
-                Metric("On Time", await _context.BmuRiderAssignments.CountAsync(item => item.TimingStatus == DeliveryTimingStatus.OnTime, cancellationToken), "fa-solid fa-stopwatch", "green")
+                Metric("On Time", await _context.BmuRiderAssignments.CountAsync(item => item.TimingStatus == DeliveryTimingStatus.OnTime, cancellationToken), "fa-solid fa-stopwatch", "green"),
+                MileageCoverageMetric(await _context.BmuRiderAssignments
+                    .Where(item => item.RouteDistanceMeters.HasValue && item.Status >= BmuRiderAssignmentStatus.Delivered)
+                    .SumAsync(item => (decimal?)item.RouteDistanceMeters ?? 0m, cancellationToken))
             };
 
             return Result<DashboardDto>.Ok(new DashboardDto
@@ -654,6 +671,45 @@ namespace SSC.Persistence.Services.Reporting
             query = ApplyScope(query, scope, item => item.SampleTicket.BmuId, item => item.SampleTicket.LaboratoryId, null);
             query = ApplySampleFilters(query, filter);
 
+            // Apply BRD §9.2 filters that target this report only.
+            if (!string.IsNullOrWhiteSpace(filter.TestType))
+            {
+                var testCode = filter.TestType.Trim();
+                query = query.Where(item => item.SampleTicket.PatientTests.Any(test => test.MedicalTest.Code == testCode));
+            }
+            if (!string.IsNullOrWhiteSpace(filter.SmsStatus))
+            {
+                var smsStatus = filter.SmsStatus.Trim();
+                query = query.Where(item => _context.SmsNotificationLogs
+                    .Where(log => log.SampleTicketId == item.SampleTicketId)
+                    .OrderByDescending(log => log.CreatedAt)
+                    .Select(log => log.Status.ToString())
+                    .FirstOrDefault() == smsStatus);
+            }
+            if (!string.IsNullOrWhiteSpace(filter.DamageStatus))
+            {
+                var wantsDamage = filter.DamageStatus.Trim().Equals("Reported", StringComparison.OrdinalIgnoreCase);
+                query = wantsDamage
+                    ? query.Where(item => _context.SampleIssueFeedbacks.Any(feedback => feedback.SampleTicketId == item.SampleTicketId))
+                    : query.Where(item => !_context.SampleIssueFeedbacks.Any(feedback => feedback.SampleTicketId == item.SampleTicketId));
+            }
+            if (!string.IsNullOrWhiteSpace(filter.GeofenceStatus))
+            {
+                var status = filter.GeofenceStatus.Trim();
+                query = status switch
+                {
+                    "Inside" => query.Where(item => _context.BmuRiderAssignmentItems.Any(ai =>
+                        ai.SampleBarcodeId == item.Id && ai.BmuRiderAssignment.IsPickupInsideGeofence == true)),
+                    "Outside" => query.Where(item => _context.BmuRiderAssignmentItems.Any(ai =>
+                        ai.SampleBarcodeId == item.Id && ai.BmuRiderAssignment.IsPickupInsideGeofence == false)),
+                    "Override" => query.Where(item => _context.BmuRiderAssignmentItems.Any(ai =>
+                        ai.SampleBarcodeId == item.Id && (ai.BmuRiderAssignment.PickupOverrideUsed || ai.BmuRiderAssignment.DeliveryOverrideUsed))),
+                    "NotCaptured" => query.Where(item => !_context.BmuRiderAssignmentItems.Any(ai =>
+                        ai.SampleBarcodeId == item.Id && ai.BmuRiderAssignment.IsPickupInsideGeofence != null)),
+                    _ => query
+                };
+            }
+
             return await query
                 .OrderByDescending(item => item.SampleTicket.RegistrationTime)
                 .Select(item => new ReportRowDto
@@ -684,8 +740,64 @@ namespace SSC.Persistence.Services.Reporting
                         .OrderByDescending(assignmentItem => assignmentItem.CreatedAt)
                         .Select(assignmentItem => assignmentItem.BmuRiderAssignment.Rider.FullName)
                         .FirstOrDefault() ?? string.Empty,
+                    // BRD §5.6: Rider Code "if existing system supports". Schema has no dedicated code yet,
+                    // so we surface the assignment number as a stable per-trip identifier (admins can correlate).
+                    RiderCode = _context.BmuRiderAssignmentItems
+                        .Where(assignmentItem => assignmentItem.SampleBarcodeId == item.Id)
+                        .OrderByDescending(assignmentItem => assignmentItem.CreatedAt)
+                        .Select(assignmentItem => assignmentItem.BmuRiderAssignment.AssignmentNumber)
+                        .FirstOrDefault() ?? string.Empty,
                     Status = item.CurrentSampleStatus.ToString(),
-                    OccurredAt = item.SampleTicket.RegistrationTime
+                    OccurredAt = item.SampleTicket.RegistrationTime,
+                    TestType = item.SampleTicket.PatientTests.Select(test => test.MedicalTest.Code).FirstOrDefault() ?? string.Empty,
+                    Feedback = _context.SampleIssueFeedbacks
+                        .Where(feedback => feedback.SampleTicketId == item.SampleTicketId)
+                        .OrderByDescending(feedback => feedback.ReportedAt)
+                        .Select(feedback => feedback.IssueType.ToString() + " - " + (feedback.Remarks ?? string.Empty))
+                        .FirstOrDefault() ?? string.Empty,
+                    SmsStatus = _context.SmsNotificationLogs
+                        .Where(log => log.SampleTicketId == item.SampleTicketId)
+                        .OrderByDescending(log => log.CreatedAt)
+                        .Select(log => log.Status.ToString())
+                        .FirstOrDefault() ?? "Pending",
+                    PickupGeofenceStatus = _context.BmuRiderAssignmentItems
+                        .Where(ai => ai.SampleBarcodeId == item.Id)
+                        .OrderByDescending(ai => ai.CreatedAt)
+                        .Select(ai => ai.BmuRiderAssignment.IsPickupInsideGeofence == true
+                            ? "Inside"
+                            : ai.BmuRiderAssignment.IsPickupInsideGeofence == false
+                                ? (ai.BmuRiderAssignment.PickupOverrideUsed ? "Outside (Override)" : "Outside")
+                                : "NotCaptured")
+                        .FirstOrDefault() ?? "NotCaptured",
+                    DeliveryGeofenceStatus = _context.BmuRiderAssignmentItems
+                        .Where(ai => ai.SampleBarcodeId == item.Id)
+                        .OrderByDescending(ai => ai.CreatedAt)
+                        .Select(ai => ai.BmuRiderAssignment.IsDeliveryInsideGeofence == true
+                            ? "Inside"
+                            : ai.BmuRiderAssignment.IsDeliveryInsideGeofence == false
+                                ? (ai.BmuRiderAssignment.DeliveryOverrideUsed ? "Outside (Override)" : "Outside")
+                                : "NotCaptured")
+                        .FirstOrDefault() ?? "NotCaptured",
+                    PickupDistanceMeters = _context.BmuRiderAssignmentItems
+                        .Where(ai => ai.SampleBarcodeId == item.Id)
+                        .OrderByDescending(ai => ai.CreatedAt)
+                        .Select(ai => ai.BmuRiderAssignment.PickupDistanceMeters)
+                        .FirstOrDefault(),
+                    DeliveryDistanceMeters = _context.BmuRiderAssignmentItems
+                        .Where(ai => ai.SampleBarcodeId == item.Id)
+                        .OrderByDescending(ai => ai.CreatedAt)
+                        .Select(ai => ai.BmuRiderAssignment.DeliveryDistanceMeters)
+                        .FirstOrDefault(),
+                    RouteDistanceMeters = _context.BmuRiderAssignmentItems
+                        .Where(ai => ai.SampleBarcodeId == item.Id)
+                        .OrderByDescending(ai => ai.CreatedAt)
+                        .Select(ai => ai.BmuRiderAssignment.RouteDistanceMeters)
+                        .FirstOrDefault(),
+                    Platform = _context.BmuRiderAssignmentItems
+                        .Where(ai => ai.SampleBarcodeId == item.Id)
+                        .OrderByDescending(ai => ai.CreatedAt)
+                        .Select(ai => ai.BmuRiderAssignment.Platform.ToString())
+                        .FirstOrDefault() ?? string.Empty
                 })
                 .ToListAsync(cancellationToken);
         }
@@ -1265,6 +1377,20 @@ namespace SSC.Persistence.Services.Reporting
 
         private static DashboardMetricDto Metric(string label, int value, string icon, string tone) =>
             new() { Label = label, Value = value.ToString("N0"), IconCssClass = icon, Tone = tone };
+
+        // BRD §9.1: Mileage Coverage Summary — total road distance covered by completed/delivered assignments.
+        // Falls back to 0 km when Routes API is mocked/unavailable (RouteDistanceMeters stays null on every row).
+        private static DashboardMetricDto MileageCoverageMetric(decimal totalMeters)
+        {
+            var km = totalMeters / 1000m;
+            return new DashboardMetricDto
+            {
+                Label = "Mileage Coverage",
+                Value = km.ToString("N1") + " km",
+                IconCssClass = "fa-solid fa-route",
+                Tone = "blue"
+            };
+        }
 
         private ReportFilterDto ApplyExportDefaults(ReportFilterDto filter)
         {

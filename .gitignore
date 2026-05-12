@@ -18,3 +18,4 @@ temp/
 # Publish/package output
 artifacts/publish/
 artifacts/package/
+publish/

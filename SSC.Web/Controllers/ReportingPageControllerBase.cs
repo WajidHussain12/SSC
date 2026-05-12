@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using SSC.Web.Helpers;
 using SSC.Web.Models;
 using SSC.Web.Models.Reporting;
 using SSC.Web.Services;
@@ -40,7 +41,7 @@ namespace SSC.Web.Controllers
                 if (!exportResponse.IsSuccessStatusCode)
                 {
                     TempData["ErrorMessage"] = "Export is not available for the selected report or filters.";
-                    return Redirect(Request.Path + query);
+                    return Redirect(Request.CurrentAppUrl(query));
                 }
 
                 var bytes = await exportResponse.Content.ReadAsByteArrayAsync(cancellationToken);

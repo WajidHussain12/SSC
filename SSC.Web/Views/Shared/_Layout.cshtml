@@ -1,3 +1,6 @@
+@using Microsoft.Extensions.Options
+@using System.Text.Json
+@inject IOptions<SSC.Web.Options.ApiClientOptions> ApiOptions
 <!DOCTYPE html>
 <html lang="en" class="min-h-screen">
 <head>
@@ -8,6 +11,16 @@
     <link rel="stylesheet" href="~/lib/fontawesome/css/all.min.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/SSC.Web.styles.css" asp-append-version="true" />
+    @* Single source of truth for client-side URL composition. Avoids hardcoded paths
+       in site.js / realtime.js so the same bundle works at root or under any IIS
+       sub-application (e.g. /SRTWEB). API URLs come from appsettings.json:Api. *@
+    <script>
+        window.SRT = {
+            pathBase: @Html.Raw(JsonSerializer.Serialize(Context.Request.PathBase.HasValue ? Context.Request.PathBase.Value : "")),
+            apiBaseUrl: @Html.Raw(JsonSerializer.Serialize(ApiOptions.Value.BaseUrl)),
+            hubUrl: @Html.Raw(JsonSerializer.Serialize(ApiOptions.Value.HubUrl))
+        };
+    </script>
 </head>
 <body class="min-h-screen bg-gray-50 text-gray-900 antialiased">
     @if (User.Identity?.IsAuthenticated == true)

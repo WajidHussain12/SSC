@@ -15,6 +15,11 @@ namespace SSC.Persistence.Services.Navigation
             {
                 ["Admin.Dashboard"] = SystemPermissions.AdminDashboardView,
                 ["Admin.Users"] = SystemPermissions.AdminUsersView,
+                // Per-role registration screens share Admin.Users permission (same view).
+                ["Admin.BmuAdmins"] = SystemPermissions.AdminUsersView,
+                ["Admin.BmuStaff"] = SystemPermissions.AdminUsersView,
+                ["Admin.LabStaff"] = SystemPermissions.AdminUsersView,
+                ["Admin.ProjectManagers"] = SystemPermissions.AdminUsersView,
                 ["Admin.Roles"] = SystemPermissions.AdminRolesView,
                 ["Admin.Permissions"] = SystemPermissions.AdminPermissionsManage,
                 ["Admin.Bmus"] = SystemPermissions.AdminBmusView,

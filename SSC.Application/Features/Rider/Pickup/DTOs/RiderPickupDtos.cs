@@ -15,6 +15,9 @@ namespace SSC.Application.Features.Rider.Pickup.DTOs
         public decimal? Latitude { get; init; }
         public decimal? Longitude { get; init; }
         public decimal? AccuracyMeters { get; init; }
+        // PM emergency override (per BRD §11/§12 + GeoFencing:AllowProjectManagerOverride config flag).
+        public bool ProjectManagerOverrideRequested { get; init; }
+        public string? OverrideReason { get; init; }
     }
 
     public sealed class RiderWorkflowActionRequest
@@ -27,5 +30,8 @@ namespace SSC.Application.Features.Rider.Pickup.DTOs
         public decimal? Longitude { get; init; }
         public decimal? AccuracyMeters { get; init; }
         public string? Remarks { get; init; }
+        // PM emergency override (per BRD §11/§12 + GeoFencing:AllowProjectManagerOverride config flag).
+        public bool ProjectManagerOverrideRequested { get; init; }
+        public string? OverrideReason { get; init; }
     }
 }

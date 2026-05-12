@@ -132,13 +132,19 @@ namespace SSC.Persistence.Services.ProjectManager
                 return Result<BmuRiderAssignmentDto>.Fail("Laboratory was not found.", statusCode: 404);
             }
 
-            var hasActiveAssignment = await _context.BmuRiderAssignments.AnyAsync(
-                item => item.RiderId == request.RiderId && ActiveStatuses.Contains(item.Status),
+            // BRD §5.2: Project Manager can assign multiple BMUs to one rider.
+            // We only block creating a duplicate active assignment for the *same* (rider, BMU) pair to avoid
+            // racing the same pickup queue twice; the rider may otherwise hold several active BMU pickups
+            // in parallel (e.g. two BMUs en route to the same lab on a single trip).
+            var hasDuplicateActiveAssignment = await _context.BmuRiderAssignments.AnyAsync(
+                item => item.RiderId == request.RiderId &&
+                        item.BmuId == request.BmuId &&
+                        ActiveStatuses.Contains(item.Status),
                 cancellationToken);
 
-            if (hasActiveAssignment)
+            if (hasDuplicateActiveAssignment)
             {
-                return Result<BmuRiderAssignmentDto>.Fail("Rider already has an active BMU assignment.", statusCode: 409);
+                return Result<BmuRiderAssignmentDto>.Fail("Rider already has an active assignment for this BMU.", statusCode: 409);
             }
 
             var activeAssignedBarcodeIds = await _context.BmuRiderAssignmentItems

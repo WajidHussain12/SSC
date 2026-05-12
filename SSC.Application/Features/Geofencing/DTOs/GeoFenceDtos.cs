@@ -46,6 +46,11 @@ namespace SSC.Application.Features.Geofencing.DTOs
         public decimal? AccuracyMeters { get; init; }
         public string Platform { get; init; } = "Web";
         public DateTimeOffset? CapturedAt { get; init; }
+        // When true and config GeoFencing:AllowProjectManagerOverride = true,
+        // the validation will proceed even if the rider is outside the fence.
+        // The override and its reason are still recorded in TaskGeoFenceLog.
+        public bool ProjectManagerOverrideRequested { get; init; }
+        public string? OverrideReason { get; init; }
     }
 
     public sealed class GeoValidationResultDto
@@ -56,6 +61,9 @@ namespace SSC.Application.Features.Geofencing.DTOs
         public decimal? DistanceMeters { get; init; }
         public decimal? AllowedRadiusMeters { get; init; }
         public decimal? AccuracyMeters { get; init; }
+        public decimal? TargetLatitude { get; init; }
+        public decimal? TargetLongitude { get; init; }
+        public bool OverrideUsed { get; init; }
         public string Message { get; init; } = string.Empty;
     }
 

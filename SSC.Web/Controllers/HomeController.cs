@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using SSC.Web.Helpers;
 using SSC.Web.Models;
 using System.Diagnostics;
 using System.Security.Claims;
@@ -23,7 +24,7 @@ namespace SSC.Web.Controllers
                 return RedirectToAction("Login", "Auth");
             }
 
-            return Redirect(GetDashboardRoute());
+            return Redirect(Request.ToAppPath(GetDashboardRoute()));
         }
 
         public IActionResult Privacy()

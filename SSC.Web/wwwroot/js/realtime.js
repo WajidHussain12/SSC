@@ -21,8 +21,12 @@
             return;
         }
 
+        // Hub URL comes from window.SRT.hubUrl (set by _Layout from appsettings.json:Api).
+        // It points at the API server (not the Web origin), so the realtime feed works
+        // even when Web and API are hosted on different IIS sub-applications.
+        const hubUrl = (window.SRT && window.SRT.hubUrl) || '/hubs/status';
         const connection = new signalR.HubConnectionBuilder()
-            .withUrl('/hubs/status', { accessTokenFactory: () => token })
+            .withUrl(hubUrl, { accessTokenFactory: () => token })
             .withAutomaticReconnect()
             .build();
 

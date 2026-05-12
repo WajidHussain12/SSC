@@ -86,6 +86,12 @@ namespace SSC.Persistence.Seeding
             Screen("Admin.Riders", "Riders", "Admin", "Admin", "Riders", "Index", "/Admin/Riders", "fa-solid fa-motorcycle", 60),
             Screen("Admin.Laboratories", "Laboratories", "Admin", "Admin", "Laboratories", "Index", "/Admin/Laboratories", "fa-solid fa-flask-vial", 70),
             Screen("Admin.Reports", "Admin Reports", "Admin", "Admin", "Reports", "Index", "/Admin/Reports", "fa-solid fa-chart-line", 80),
+            // Per-role user creation screens — controllers exist (LabStaffController, etc.)
+            // and all share ~/Areas/Admin/Views/UserManagement/Index.cshtml.
+            Screen("Admin.BmuAdmins", "BMU Admin Registration", "Admin", "Admin", "BmuAdmins", "Index", "/Admin/BmuAdmins", "fa-solid fa-building-user", 22),
+            Screen("Admin.BmuStaff", "BMU Staff Registration", "Admin", "Admin", "BmuStaff", "Index", "/Admin/BmuStaff", "fa-solid fa-house-medical", 24),
+            Screen("Admin.LabStaff", "Lab Staff Registration", "Admin", "Admin", "LabStaff", "Index", "/Admin/LabStaff", "fa-solid fa-flask", 26),
+            Screen("Admin.ProjectManagers", "Project Manager Registration", "Admin", "Admin", "ProjectManagers", "Index", "/Admin/ProjectManagers", "fa-solid fa-network-wired", 28),
 
             Screen("ProjectManager.Dashboard", "Project Manager Dashboard", "ProjectManager", "ProjectManager", "Dashboard", "Index", "/ProjectManager/Dashboard", "fa-solid fa-network-wired", 10),
             Screen("ProjectManager.Assignments", "BMU Assignments", "ProjectManager", "ProjectManager", "Assignments", "Index", "/ProjectManager/Assignments", "fa-solid fa-route", 20),
@@ -117,7 +123,11 @@ namespace SSC.Persistence.Seeding
         {
             Menu("Menu.Admin.Root", "Admin", "/Admin/Dashboard", "fa-solid fa-shield-halved", 10, true),
             Menu("Menu.Admin.Dashboard", "Dashboard", "/Admin/Dashboard", "fa-solid fa-gauge", 10, true, "Admin.Dashboard", "Menu.Admin.Root"),
-            Menu("Menu.Admin.Users", "Users", "/Admin/Users", "fa-solid fa-users-gear", 20, true, "Admin.Users", "Menu.Admin.Root"),
+            Menu("Menu.Admin.Users", "All Users", "/Admin/Users", "fa-solid fa-users-gear", 20, true, "Admin.Users", "Menu.Admin.Root"),
+            Menu("Menu.Admin.BmuAdmins", "BMU Admins", "/Admin/BmuAdmins", "fa-solid fa-building-user", 22, true, "Admin.BmuAdmins", "Menu.Admin.Root"),
+            Menu("Menu.Admin.BmuStaff", "BMU Staff", "/Admin/BmuStaff", "fa-solid fa-house-medical", 24, true, "Admin.BmuStaff", "Menu.Admin.Root"),
+            Menu("Menu.Admin.LabStaff", "Lab Staff", "/Admin/LabStaff", "fa-solid fa-flask", 26, true, "Admin.LabStaff", "Menu.Admin.Root"),
+            Menu("Menu.Admin.ProjectManagers", "Project Managers", "/Admin/ProjectManagers", "fa-solid fa-network-wired", 28, true, "Admin.ProjectManagers", "Menu.Admin.Root"),
             Menu("Menu.Admin.Roles", "Roles", "/Admin/Roles", "fa-solid fa-user-shield", 30, true, "Admin.Roles", "Menu.Admin.Root"),
             Menu("Menu.Admin.Permissions", "Permissions", "/Admin/Permissions", "fa-solid fa-key", 40, true, "Admin.Permissions", "Menu.Admin.Root"),
             Menu("Menu.Admin.Bmus", "BMUs", "/Admin/Bmus", "fa-solid fa-hospital", 50, true, "Admin.Bmus", "Menu.Admin.Root"),

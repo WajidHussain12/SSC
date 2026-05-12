@@ -49,6 +49,45 @@ namespace SSC.Domain.Entities
 
         public DeliveryTimingStatus TimingStatus { get; set; } = DeliveryTimingStatus.Pending;
 
+        public WorkflowPlatform Platform { get; set; } = WorkflowPlatform.Web;
+
+        // Pickup geofence snapshot (denormalised from TaskGeoFenceLog so KPIs/listings can query directly per BRD §7.4).
+        public decimal? PickupLatitude { get; set; }
+
+        public decimal? PickupLongitude { get; set; }
+
+        public decimal? PickupDistanceMeters { get; set; }
+
+        public decimal? PickupAllowedRadiusMeters { get; set; }
+
+        public bool? IsPickupInsideGeofence { get; set; }
+
+        public decimal? PickupAccuracyMeters { get; set; }
+
+        public DateTimeOffset? PickupGeoValidatedAt { get; set; }
+
+        public bool PickupOverrideUsed { get; set; }
+
+        // Delivery geofence snapshot (denormalised per BRD §7.4).
+        public decimal? DeliveryLatitude { get; set; }
+
+        public decimal? DeliveryLongitude { get; set; }
+
+        public decimal? DeliveryDistanceMeters { get; set; }
+
+        public decimal? DeliveryAllowedRadiusMeters { get; set; }
+
+        public bool? IsDeliveryInsideGeofence { get; set; }
+
+        public decimal? DeliveryAccuracyMeters { get; set; }
+
+        public DateTimeOffset? DeliveryGeoValidatedAt { get; set; }
+
+        public bool DeliveryOverrideUsed { get; set; }
+
+        // Road distance from BMU → Lab (populated by RouteDistanceService when Google Routes is available; otherwise nullable).
+        public decimal? RouteDistanceMeters { get; set; }
+
         public ICollection<BmuRiderAssignmentItem> Items { get; set; } = new List<BmuRiderAssignmentItem>();
 
         public RiderJourney? RiderJourney { get; set; }

@@ -2,10 +2,21 @@ using System.Net.Http.Headers;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.Extensions.Options;
+using SSC.Web.Helpers;
 using SSC.Web.Options;
 using SSC.Web.Services;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// HTTPS posture is config-driven so the same publish bundle works on both
+// HTTP-only intranet IIS sites and TLS-bound public sites.
+//   Hosting:RequireHttps = false (default) → cookies follow request scheme,
+//                                            no UseHttpsRedirection / UseHsts.
+//   Hosting:RequireHttps = true            → cookies are Secure, HTTPS forced.
+var requireHttps = builder.Configuration.GetValue("Hosting:RequireHttps", false);
+var cookieSecurePolicy = requireHttps
+    ? CookieSecurePolicy.Always
+    : CookieSecurePolicy.SameAsRequest;
 
 builder.Services.AddControllersWithViews();
 builder.Services.AddHttpContextAccessor();
@@ -13,9 +24,7 @@ builder.Services.AddSession(options =>
 {
     options.Cookie.HttpOnly = true;
     options.Cookie.IsEssential = true;
-    options.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
-        ? CookieSecurePolicy.SameAsRequest
-        : CookieSecurePolicy.Always;
+    options.Cookie.SecurePolicy = cookieSecurePolicy;
     options.Cookie.SameSite = SameSiteMode.Lax;
     options.IdleTimeout = TimeSpan.FromHours(8);
 });
@@ -28,9 +37,7 @@ builder.Services
         options.AccessDeniedPath = "/Auth/AccessDenied";
         options.Cookie.HttpOnly = true;
         options.Cookie.SameSite = SameSiteMode.Lax;
-        options.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
-            ? CookieSecurePolicy.SameAsRequest
-            : CookieSecurePolicy.Always;
+        options.Cookie.SecurePolicy = cookieSecurePolicy;
         options.SlidingExpiration = true;
     });
 
@@ -42,7 +49,22 @@ builder.Services.AddHttpClient<ISscApiClient, SscApiClient>((serviceProvider, cl
 {
     var options = serviceProvider.GetRequiredService<IOptions<ApiClientOptions>>().Value;
 
-    if (!Uri.TryCreate(options.BaseUrl, UriKind.Absolute, out var baseAddress))
+    // Always end the BaseAddress with '/' so HttpClient correctly preserves
+    // the IIS sub-application path (e.g. http://172.16.0.13/SRTAPI/) when
+    // combined with relative URLs like "api/auth/login". Without the trailing
+    // slash, .NET's URI resolver drops the last segment ("SRTAPI") and the
+    // request silently goes to http://172.16.0.13/api/auth/login → 404.
+    var baseUrl = options.BaseUrl?.Trim();
+    if (string.IsNullOrEmpty(baseUrl))
+    {
+        throw new InvalidOperationException("API base URL is not configured.");
+    }
+    if (!baseUrl.EndsWith('/'))
+    {
+        baseUrl += "/";
+    }
+
+    if (!Uri.TryCreate(baseUrl, UriKind.Absolute, out var baseAddress))
     {
         throw new InvalidOperationException("API base URL is not configured correctly.");
     }
@@ -58,10 +80,16 @@ var app = builder.Build();
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
-    app.UseHsts();
+    if (requireHttps)
+    {
+        app.UseHsts();
+    }
 }
 
-app.UseHttpsRedirection();
+if (requireHttps)
+{
+    app.UseHttpsRedirection();
+}
 
 app.Use(async (context, next) =>
 {
@@ -95,8 +123,10 @@ app.Use(async (context, next) =>
         context.Session.Remove(AuthSessionKeys.TokenExpiresAt);
         await context.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
 
-        var returnUrl = context.Request.Path + context.Request.QueryString;
-        context.Response.Redirect($"/Auth/Login?returnUrl={Uri.EscapeDataString(returnUrl)}");
+        // PathBaseExtensions keeps us inside the IIS sub-application (e.g. /SRTWEB) when present.
+        var returnUrl = context.Request.CurrentAppUrl();
+        var loginUrl = context.Request.ToAppPath("/Auth/Login");
+        context.Response.Redirect($"{loginUrl}?returnUrl={Uri.EscapeDataString(returnUrl)}");
     }
 });
 

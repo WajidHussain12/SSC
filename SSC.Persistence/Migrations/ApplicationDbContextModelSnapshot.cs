@@ -382,6 +382,32 @@ namespace SSC.Persistence.Migrations
                     b.Property<Guid?>("DeletedByUserId")
                         .HasColumnType("char(36)");
 
+                    b.Property<decimal?>("DeliveryAccuracyMeters")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("decimal(12,2)");
+
+                    b.Property<decimal?>("DeliveryAllowedRadiusMeters")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("decimal(12,2)");
+
+                    b.Property<decimal?>("DeliveryDistanceMeters")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("decimal(12,2)");
+
+                    b.Property<DateTimeOffset?>("DeliveryGeoValidatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<decimal?>("DeliveryLatitude")
+                        .HasPrecision(10, 7)
+                        .HasColumnType("decimal(10,7)");
+
+                    b.Property<decimal?>("DeliveryLongitude")
+                        .HasPrecision(10, 7)
+                        .HasColumnType("decimal(10,7)");
+
+                    b.Property<bool>("DeliveryOverrideUsed")
+                        .HasColumnType("tinyint(1)");
+
                     b.Property<DateTimeOffset?>("DepartedToLabAt")
                         .HasColumnType("datetime(6)");
 
@@ -398,20 +424,59 @@ namespace SSC.Persistence.Migrations
                         .HasColumnType("tinyint(1)")
                         .HasDefaultValue(false);
 
+                    b.Property<bool?>("IsDeliveryInsideGeofence")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<bool?>("IsPickupInsideGeofence")
+                        .HasColumnType("tinyint(1)");
+
                     b.Property<DateTimeOffset?>("LabConfirmedAt")
                         .HasColumnType("datetime(6)");
 
                     b.Property<Guid>("LaboratoryId")
                         .HasColumnType("char(36)");
 
+                    b.Property<decimal?>("PickupAccuracyMeters")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("decimal(12,2)");
+
+                    b.Property<decimal?>("PickupAllowedRadiusMeters")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("decimal(12,2)");
+
                     b.Property<DateTimeOffset?>("PickupCompletedAt")
                         .HasColumnType("datetime(6)");
+
+                    b.Property<decimal?>("PickupDistanceMeters")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("decimal(12,2)");
+
+                    b.Property<DateTimeOffset?>("PickupGeoValidatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<decimal?>("PickupLatitude")
+                        .HasPrecision(10, 7)
+                        .HasColumnType("decimal(10,7)");
+
+                    b.Property<decimal?>("PickupLongitude")
+                        .HasPrecision(10, 7)
+                        .HasColumnType("decimal(10,7)");
+
+                    b.Property<bool>("PickupOverrideUsed")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<int>("Platform")
+                        .HasColumnType("int");
 
                     b.Property<Guid>("RiderId")
                         .HasColumnType("char(36)");
 
                     b.Property<Guid>("RiderUserId")
                         .HasColumnType("char(36)");
+
+                    b.Property<decimal?>("RouteDistanceMeters")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("decimal(12,2)");
 
                     b.Property<DateTimeOffset?>("StartedAt")
                         .HasColumnType("datetime(6)");
@@ -458,6 +523,10 @@ namespace SSC.Persistence.Migrations
                     b.HasIndex("IsAutoAssigned");
 
                     b.HasIndex("IsDeleted");
+
+                    b.HasIndex("IsDeliveryInsideGeofence");
+
+                    b.HasIndex("IsPickupInsideGeofence");
 
                     b.HasIndex("LabConfirmedAt");
 

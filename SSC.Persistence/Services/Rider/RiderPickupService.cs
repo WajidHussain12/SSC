@@ -135,6 +135,8 @@ namespace SSC.Persistence.Services.Rider
                 request.AccuracyMeters,
                 request.Platform,
                 request.CapturedAt,
+                request.ProjectManagerOverrideRequested,
+                request.OverrideReason,
                 cancellationToken);
             if (!geoValidation.Success)
             {
@@ -143,6 +145,15 @@ namespace SSC.Persistence.Services.Rider
 
             var now = DateTimeOffset.UtcNow;
             assignment.Status = BmuRiderAssignmentStatus.PickupScanning;
+            assignment.Platform = ParsePlatform(request.Platform);
+            assignment.PickupLatitude = request.Latitude;
+            assignment.PickupLongitude = request.Longitude;
+            assignment.PickupAccuracyMeters = request.AccuracyMeters;
+            assignment.PickupDistanceMeters = geoValidation.Snapshot?.DistanceMeters;
+            assignment.PickupAllowedRadiusMeters = geoValidation.Snapshot?.AllowedRadiusMeters;
+            assignment.IsPickupInsideGeofence = geoValidation.Snapshot?.IsInsideGeofence;
+            assignment.PickupGeoValidatedAt = now;
+            assignment.PickupOverrideUsed = geoValidation.Snapshot?.OverrideUsed ?? false;
             item.PickupScannedAt = now;
             item.Status = SampleStatus.RiderPickupScanned;
             item.SampleBarcode.CurrentSampleStatus = SampleStatus.RiderPickupScanned;
@@ -364,6 +375,8 @@ namespace SSC.Persistence.Services.Rider
                 request.AccuracyMeters,
                 request.Platform,
                 request.CapturedAt,
+                request.ProjectManagerOverrideRequested,
+                request.OverrideReason,
                 cancellationToken);
             if (!geoValidation.Success)
             {
@@ -381,6 +394,15 @@ namespace SSC.Persistence.Services.Rider
 
             assignment.Status = BmuRiderAssignmentStatus.Delivered;
             assignment.ArrivedAtLabAt = now;
+            assignment.Platform = ParsePlatform(request.Platform);
+            assignment.DeliveryLatitude = request.Latitude;
+            assignment.DeliveryLongitude = request.Longitude;
+            assignment.DeliveryAccuracyMeters = request.AccuracyMeters;
+            assignment.DeliveryDistanceMeters = geoValidation.Snapshot?.DistanceMeters;
+            assignment.DeliveryAllowedRadiusMeters = geoValidation.Snapshot?.AllowedRadiusMeters;
+            assignment.IsDeliveryInsideGeofence = geoValidation.Snapshot?.IsInsideGeofence;
+            assignment.DeliveryGeoValidatedAt = now;
+            assignment.DeliveryOverrideUsed = geoValidation.Snapshot?.OverrideUsed ?? false;
             assignment.TimingStatus = assignment.TargetDeliveryDeadline.HasValue && now > assignment.TargetDeliveryDeadline.Value
                 ? DeliveryTimingStatus.Delayed
                 : DeliveryTimingStatus.OnTime;
@@ -504,7 +526,7 @@ namespace SSC.Persistence.Services.Rider
                     .ThenInclude(item => item.SampleTicket);
         }
 
-        private async Task<Result> ValidateGeofenceAsync(
+        private async Task<GeoValidationOutcome> ValidateGeofenceAsync(
             BmuRiderAssignment assignment,
             Guid? sampleTicketId,
             GeoFenceEventType eventType,
@@ -515,6 +537,8 @@ namespace SSC.Persistence.Services.Rider
             decimal? accuracyMeters,
             string platform,
             DateTimeOffset? capturedAt,
+            bool projectManagerOverrideRequested,
+            string? overrideReason,
             CancellationToken cancellationToken)
         {
             var validation = await _geoFenceValidationService.ValidateAndLogAsync(
@@ -530,13 +554,48 @@ namespace SSC.Persistence.Services.Rider
                     Longitude = longitude,
                     AccuracyMeters = accuracyMeters,
                     Platform = platform,
-                    CapturedAt = capturedAt
+                    CapturedAt = capturedAt,
+                    ProjectManagerOverrideRequested = projectManagerOverrideRequested,
+                    OverrideReason = overrideReason
                 },
                 cancellationToken);
 
             return validation.CanProceed
-                ? Result.Ok(validation.Message)
-                : Result.Fail(validation.Message, statusCode: 400);
+                ? GeoValidationOutcome.Ok(validation)
+                : GeoValidationOutcome.Fail(validation.Message);
+        }
+
+        private static WorkflowPlatform ParsePlatform(string? platform)
+        {
+            return Enum.TryParse<WorkflowPlatform>(platform, ignoreCase: true, out var parsed)
+                ? parsed
+                : WorkflowPlatform.Web;
+        }
+
+        private sealed class GeoValidationOutcome : Result
+        {
+            public GeoValidationResultDto? Snapshot { get; init; }
+
+            public static GeoValidationOutcome Ok(GeoValidationResultDto snapshot)
+            {
+                return new GeoValidationOutcome
+                {
+                    Success = true,
+                    StatusCode = 200,
+                    Message = snapshot.Message,
+                    Snapshot = snapshot
+                };
+            }
+
+            public static GeoValidationOutcome Fail(string message)
+            {
+                return new GeoValidationOutcome
+                {
+                    Success = false,
+                    StatusCode = 400,
+                    Message = message
+                };
+            }
         }
 
         private static BmuRiderAssignmentDto ToDto(BmuRiderAssignment assignment)
